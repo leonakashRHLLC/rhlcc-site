@@ -1,0 +1,24 @@
+# Netlify build settings for roccoholdingsllc.com
+#
+# The client portal's Basic-Auth login is no longer stored in the repository.
+# At build time, Netlify writes _headers from two environment variables set in
+# Site configuration > Environment variables:
+#   PORTAL_USER      the portal username
+#   PORTAL_PASSWORD  the portal password
+# If either is missing, the build still succeeds and logs a warning, and
+# /clients* is served without a password prompt.
+
+[build]
+  publish = "."
+  command = """
+    if [ -n "$PORTAL_USER" ] && [ -n "$PORTAL_PASSWORD" ]; then
+      printf '/clients*\\n  Basic-Auth: %s:%s\\n' "$PORTAL_USER" "$PORTAL_PASSWORD" > _headers
+      echo "Client portal password applied to /clients*"
+    else
+      echo "WARNING: PORTAL_USER or PORTAL_PASSWORD is not set, so the client portal has no password"
+    fi
+  """
+
+[build.environment]
+  # _headers holds the portal login by design; keep Netlify's secret scan from failing the build on it.
+  SECRETS_SCAN_OMIT_PATHS = "_headers"
