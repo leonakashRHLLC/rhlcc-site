@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /clients.html
 
 Sitemap: https://roccoholdingsllc.com/sitemap.xml
